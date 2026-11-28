@@ -17,10 +17,12 @@
 <section class="panel"><h3>Safety rules</h3><p class="muted small">King Social is for friendship and shared interests, not dating. Never share passwords, phone numbers, private images, home/school addresses or live location. Chat is limited to accepted friends. Block and report anyone who pressures, threatens or makes you uncomfortable. Do not arrange in-person meetings with people met online; involve a trusted adult.</p></section>
 </main>
 <script>
+const SUPABASE_URL='https://oeyljkqxvttxvwtledlo.supabase.co';
+const SUPABASE_PUBLIC_KEY='sb_publishable_YYEUd1_a_2J_HSZWlSRHxQ_-g99ahmZ';
 const $=id=>document.getElementById(id);let sb=null,user=null,profile=null,currentFriend=null,channel=null;
 function note(id,msg){$(id).textContent=msg}
 function show(id,on=true){$(id).classList.toggle('hidden',!on)}
-function cfg(){return {url:localStorage.getItem('ks_url'),key:localStorage.getItem('ks_key')}}
+function cfg(){return {url:localStorage.getItem('ks_url')||SUPABASE_URL,key:localStorage.getItem('ks_key')||SUPABASE_PUBLIC_KEY}}
 function init(){const c=cfg();if(c.url&&c.key){$('projectUrl').value=c.url;$('anonKey').value=c.key;connect(c.url,c.key)}else{show('setup');show('auth',false)}}
 function connect(url,key){try{sb=window.supabase.createClient(url,key);show('setup',false);show('auth',true);sb.auth.getSession().then(({data})=>{if(data.session)start(data.session.user)});sb.auth.onAuthStateChange((_e,s)=>{if(s)start(s.user);else{user=null;show('app',false);show('auth',true);$('who').textContent=''}})}catch(e){note('setupMsg','Could not connect. Check the URL and public key.')}}
 $('saveConfig').onclick=()=>{const u=$('projectUrl').value.trim(),k=$('anonKey').value.trim();if(!u.startsWith('https://')||!k){note('setupMsg','Enter a valid project URL and public key.');return}localStorage.setItem('ks_url',u);localStorage.setItem('ks_key',k);connect(u,k)};
